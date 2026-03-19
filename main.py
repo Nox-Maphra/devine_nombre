@@ -62,16 +62,32 @@ def jouer_une_partie(nombre_min, nombre_max, tentatives_max):
     print("Le nombre secret était :", nombre_secret)
     print("---------------------------------------")
 
+def demander_rejouer():
+    while True:
+        reponse = input("Veux-tu rejouer ? (o/n) : ").strip().lower()
+        if reponse in ("o", "oui"):
+            return True
+        elif reponse in ("n", "non"):
+            return False
+        else:
+            print("Réponse invalide, merci de répondre par 'o' ou 'n'.")
 
 def main():
-    # Pour l'instant, on joue une seule partie avec des valeurs par défaut
-    nombre_min = 1
-    nombre_max = 100
-    tentatives_max = 10
+    print("=======================================")
+    print("Bienvenue dans le jeu 'Devine le nombre' !")
+    print("=======================================")
 
-    nombre_min, nombre_max, tentatives_max = choisir_difficulte()
+    continuer = True
+    while continuer:
+        # Choix de la difficulté au début de chaque partie
+        nombre_min, nombre_max, tentatives_max = choisir_difficulte()
+        jouer_une_partie(nombre_min, nombre_max, tentatives_max)
 
-    jouer_une_partie(nombre_min, nombre_max, tentatives_max)
+        # Demander si on veut rejouer
+        continuer = demander_rejouer()
+
+    print("Merci d'avoir joué, à bientôt !")
+
 
 
 if __name__ == "__main__":
