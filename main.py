@@ -34,26 +34,33 @@ def sauvegarder_scores(scores):
 
 
 def ajouter_score(scores, difficulte, score_partie):
-    """Ajoute un score à la bonne difficulté et garde les 3 meilleurs"""
+    """Ajoute un score à la bonne difficulté et garde les 3 meilleurs (gère les égalités par date récente)"""
     if difficulte not in scores:
         scores[difficulte] = []
     
-    # Ajouter le nouveau score avec date
+    # Ajouter le nouveau score avec date (timestamp pour trier précisément)
     import datetime
-    date = datetime.datetime.now().strftime("%d/%m %H:%M")
+    date_str = datetime.datetime.now().strftime("%d/%m %H:%M")
+    timestamp = datetime.datetime.now().timestamp()  # ← NOUVEAU : pour trier les égalités
     nouveau_score = {
         "score": score_partie,
-        "date": date
+        "date": date_str,
+        "timestamp": timestamp  # ← NOUVEAU : permet de départager les égalités
     }
     
     # Ajouter à la liste
     scores[difficulte].append(nouveau_score)
     
-    # Trier par score décroissant et garder les 3 meilleurs
-    scores[difficulte] = sorted(scores[difficulte], key=lambda x: x["score"], reverse=True)[:3]
+    # Trier d'abord par score (décroissant), puis par date récente (timestamp croissant)
+    scores[difficulte] = sorted(
+        scores[difficulte], 
+        key=lambda x: (x["score"], -x["timestamp"]),  # ← MODIFIÉ : score puis date récente
+        reverse=True
+    )[:3]
     
     # Sauvegarder immédiatement
     sauvegarder_scores(scores)
+
 
 
 def afficher_tableau_scores(scores):
@@ -77,6 +84,7 @@ def afficher_tableau_scores(scores):
                 print(f"  {i}. {sc['score']} pts - {sc['date']}")
     
     print("="*60 + "\n")
+
 
 def choisir_difficulte():
     print("Choisis un niveau de difficulté :")
