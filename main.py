@@ -81,6 +81,11 @@ def main():
     while continuer:
         # Choix de la difficulté au début de chaque partie
         nombre_min, nombre_max, tentatives_max = choisir_difficulte()
+        print("---------------------------------------")
+        print(f"Tu as choisi une partie avec un nombre entre {nombre_min} et {nombre_max}.")
+        print(f"Tu disposes de {tentatives_max} tentatives.")
+        print("---------------------------------------")
+
         jouer_une_partie(nombre_min, nombre_max, tentatives_max)
 
         # Demander si on veut rejouer
