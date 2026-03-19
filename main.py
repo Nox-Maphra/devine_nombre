@@ -1,4 +1,33 @@
 import random
+import os
+
+FICHIER_SCORE = "scores.txt"
+
+def lire_meilleur_score():
+    # Si le fichier n'existe pas encore, on considère que le meilleur score est 0
+    if not os.path.exists(FICHIER_SCORE):
+        return 0
+
+    try:
+        with open(FICHIER_SCORE, "r", encoding="utf-8") as f:
+            contenu = f.read().strip()
+            if contenu == "":
+                return 0
+            return int(contenu)
+    except ValueError:
+        # Si le fichier est corrompu (pas un entier), on repart de 0
+        return 0
+    except OSError:
+        # Si autre problème d'accès fichier
+        return 0
+
+
+def ecrire_meilleur_score(score):
+    try:
+        with open(FICHIER_SCORE, "w", encoding="utf-8") as f:
+            f.write(str(score))
+    except OSError:
+        print("Impossible d'enregistrer le meilleur score.")
 
 def choisir_difficulte():
     print("Choisis un niveau de difficulté :")
@@ -85,6 +114,13 @@ def main():
     print("Bienvenue dans le jeu 'Devine le nombre' !")
     print("=======================================")
 
+     # Lire le meilleur score existant
+    meilleur_score = lire_meilleur_score()
+    if meilleur_score > 0:
+        print(f"Meilleur score actuel : {meilleur_score}")
+    else:
+        print("Aucun meilleur score enregistré pour l'instant.")
+
     continuer = True
     while continuer:
         # Choix de la difficulté au début de chaque partie
@@ -93,6 +129,17 @@ def main():
         print(f"Tu as choisi une partie avec un nombre entre {nombre_min} et {nombre_max}.")
         print(f"Tu disposes de {tentatives_max} tentatives.")
         print("---------------------------------------")
+
+        # Récupérer le score de la partie
+        score_partie = jouer_une_partie(nombre_min, nombre_max, tentatives_max)
+
+        # Vérifier si on bat le meilleur score
+        if score_partie > meilleur_score:
+            print("Bravo ! Nouveau meilleur score ! 🎉")
+            meilleur_score = score_partie
+            ecrire_meilleur_score(meilleur_score)
+        else:
+            print(f"Meilleur score à battre : {meilleur_score}")
 
         jouer_une_partie(nombre_min, nombre_max, tentatives_max)
 
