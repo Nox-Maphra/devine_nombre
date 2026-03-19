@@ -17,7 +17,14 @@ print(f"J'ai choisi un nombre entre {nombre_min} et {nombre_max}. Essaie de le d
 
 # Demander une première devinette à l'utilisateur
 tentative = int(input("Entre ta première devinette : "))
-print(f"Tu as proposé : {tentative}")
+
+if tentative < nombre_secret:
+    print("C'est plus grand !")
+elif tentative > nombre_secret:
+    print("C'est plus petit !")
+else:
+    print("Félicitations ! Tu as deviné le nombre secret !")
+    
 
 
 
