@@ -15,4 +15,14 @@ nombre_secret = random.randint(nombre_min, nombre_max)
 
 print(f"J'ai choisi un nombre entre {nombre_min} et {nombre_max}. Essaie de le deviner !")
 
+# Demander une première devinette à l'utilisateur
+tentative = int(input("Entre ta première devinette : "))
+print(f"Tu as proposé : {tentative}")
+
+
+
+
+
+
+
 
