@@ -3,6 +3,7 @@ import os
 
 FICHIER_SCORE = "scores.txt"
 
+
 def lire_meilleur_score():
     # Si le fichier n'existe pas encore, on considère que le meilleur score est 0
     if not os.path.exists(FICHIER_SCORE):
@@ -29,6 +30,7 @@ def ecrire_meilleur_score(score):
     except OSError:
         print("Impossible d'enregistrer le meilleur score.")
 
+
 def choisir_difficulte():
     print("Choisis un niveau de difficulté :")
     print("1 - Facile   (nombre entre 1 et 50, 15 tentatives)")
@@ -45,6 +47,7 @@ def choisir_difficulte():
             return 1, 200, 7
         else:
             print("Choix invalide, merci de taper 1, 2 ou 3.")
+
 
 def jouer_une_partie(nombre_min, nombre_max, tentatives_max):
     # Afficher un message de bienvenue pour la partie
@@ -94,10 +97,11 @@ def jouer_une_partie(nombre_min, nombre_max, tentatives_max):
     print("Le nombre secret était :", nombre_secret)
     print("---------------------------------------")
 
-     # Score nul en cas d'échec
+    # Score nul en cas d'échec
     score = 0
     print(f"Ton score pour cette partie est : {score}")
     return score
+
 
 def demander_rejouer():
     while True:
@@ -109,12 +113,13 @@ def demander_rejouer():
         else:
             print("Réponse invalide, merci de répondre par 'o' ou 'n'.")
 
+
 def main():
     print("=======================================")
     print("Bienvenue dans le jeu 'Devine le nombre' !")
     print("=======================================")
 
-     # Lire le meilleur score existant
+    # Lire le meilleur score existant
     meilleur_score = lire_meilleur_score()
     if meilleur_score > 0:
         print(f"Meilleur score actuel : {meilleur_score}")
@@ -135,19 +140,16 @@ def main():
 
         # Vérifier si on bat le meilleur score
         if score_partie > meilleur_score:
-            print("Bravo ! Nouveau meilleur score ! 🎉")
+            print("Bravo ! Nouveau meilleur score !")
             meilleur_score = score_partie
             ecrire_meilleur_score(meilleur_score)
         else:
             print(f"Meilleur score à battre : {meilleur_score}")
 
-        jouer_une_partie(nombre_min, nombre_max, tentatives_max)
-
         # Demander si on veut rejouer
         continuer = demander_rejouer()
 
     print("Merci d'avoir joué, à bientôt !")
-
 
 
 if __name__ == "__main__":
