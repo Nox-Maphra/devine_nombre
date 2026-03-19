@@ -3,8 +3,10 @@
 # Utiliser le module random pour générer un nombre secret
 import random
 
+print("=======================================")
 print("Bienvenue dans le jeu 'Devine le nombre' !")
 print("L'ordinateur va choisir un nombre, à toi de le deviner.")
+print("=======================================")
 
 # Définir les limites du nombre à deviner
 nombre_min = 1
@@ -30,11 +32,15 @@ while tentatives < tentatives_max:
     elif tentative > nombre_secret:
         print("C'est plus petit !")
     else:
+        print("=======================================")
         print(f"Félicitations ! Tu as deviné le nombre secret en {tentatives} tentative(s)!")
+        print("=======================================")
         break # Sortir de la boucle lorsque le nombre est deviné
 
 if tentatives == tentatives_max and tentative != nombre_secret:
+    print("---------------------------------------")
     print("Dommage, tu as utilisé toutes tes tentatives ! Le nombre secret était :", nombre_secret)
+    print("---------------------------------------")
 
 
 
