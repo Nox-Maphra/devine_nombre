@@ -54,13 +54,21 @@ def jouer_une_partie(nombre_min, nombre_max, tentatives_max):
             print("=======================================")
             print(f"Félicitations ! Tu as deviné le nombre secret en {tentatives} tentative(s) !")
             print("=======================================")
-            return  # Fin de la partie (victoire)
+            # Calcul du score : plus tu trouves vite, plus le score est élevé
+            score = tentatives_max - tentatives + 1
+            print(f"Ton score pour cette partie est : {score}")
+            return score  # renvoyer le score de la partie
 
     # Si on a utilisé toutes les tentatives sans trouver
     print("---------------------------------------")
     print("Dommage, tu as utilisé toutes tes tentatives !")
     print("Le nombre secret était :", nombre_secret)
     print("---------------------------------------")
+
+     # Score nul en cas d'échec
+    score = 0
+    print(f"Ton score pour cette partie est : {score}")
+    return score
 
 def demander_rejouer():
     while True:
