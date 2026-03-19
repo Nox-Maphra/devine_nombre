@@ -1,35 +1,82 @@
 import random
 import os
+import json
 
-FICHIER_SCORE = "scores.txt"
+FICHIER_SCORE = "scores.json"
 
-
-def lire_meilleur_score():
-    # Si le fichier n'existe pas encore, on considère que le meilleur score est 0
+def charger_scores():
+    """Charge les scores depuis le fichier JSON ou crée un dictionnaire vide"""
     if not os.path.exists(FICHIER_SCORE):
-        return 0
-
+        return {
+            "facile": [],    # Liste des 3 meilleurs scores (avec date)
+            "normal": [],
+            "difficile": []
+        }
+    
     try:
         with open(FICHIER_SCORE, "r", encoding="utf-8") as f:
-            contenu = f.read().strip()
-            if contenu == "":
-                return 0
-            return int(contenu)
-    except ValueError:
-        # Si le fichier est corrompu (pas un entier), on repart de 0
-        return 0
-    except OSError:
-        # Si autre problème d'accès fichier
-        return 0
+            return json.load(f)
+    except (json.JSONDecodeError, OSError):
+        return {
+            "facile": [],
+            "normal": [],
+            "difficile": []
+        }
 
 
-def ecrire_meilleur_score(score):
+def sauvegarder_scores(scores):
+    """Sauvegarde les scores dans le fichier JSON"""
     try:
         with open(FICHIER_SCORE, "w", encoding="utf-8") as f:
-            f.write(str(score))
+            json.dump(scores, f, indent=2, ensure_ascii=False)
     except OSError:
-        print("Impossible d'enregistrer le meilleur score.")
+        print("Impossible de sauvegarder les scores.")
 
+
+def ajouter_score(scores, difficulte, score_partie):
+    """Ajoute un score à la bonne difficulté et garde les 3 meilleurs"""
+    if difficulte not in scores:
+        scores[difficulte] = []
+    
+    # Ajouter le nouveau score avec date
+    import datetime
+    date = datetime.datetime.now().strftime("%d/%m %H:%M")
+    nouveau_score = {
+        "score": score_partie,
+        "date": date
+    }
+    
+    # Ajouter à la liste
+    scores[difficulte].append(nouveau_score)
+    
+    # Trier par score décroissant et garder les 3 meilleurs
+    scores[difficulte] = sorted(scores[difficulte], key=lambda x: x["score"], reverse=True)[:3]
+    
+    # Sauvegarder immédiatement
+    sauvegarder_scores(scores)
+
+
+def afficher_tableau_scores(scores):
+    """Affiche un joli tableau des top 3 par difficulté"""
+    print("\n" + "="*60)
+    print("🏆 TABLEAU DES MEILLEURS SCORES 🏆")
+    print("="*60)
+    
+    difficultes = {
+        "facile": "Facile",
+        "normal": "Normal", 
+        "difficile": "Difficile"
+    }
+    
+    for diff, nom in difficultes.items():
+        print(f"\n{nom.upper()}:")
+        if not scores[diff]:
+            print("  Aucun score enregistré")
+        else:
+            for i, sc in enumerate(scores[diff], 1):
+                print(f"  {i}. {sc['score']} pts - {sc['date']}")
+    
+    print("="*60 + "\n")
 
 def choisir_difficulte():
     print("Choisis un niveau de difficulté :")
@@ -40,13 +87,14 @@ def choisir_difficulte():
     while True:
         choix = input("Entre 1, 2 ou 3 : ")
         if choix == "1":
-            return 1, 50, 15
+            return "facile", 1, 50, 15     
         elif choix == "2":
-            return 1, 100, 10
+            return "normal", 1, 100, 10
         elif choix == "3":
-            return 1, 200, 7
+            return "difficile", 1, 200, 7
         else:
             print("Choix invalide, merci de taper 1, 2 ou 3.")
+
 
 
 def jouer_une_partie(nombre_min, nombre_max, tentatives_max):
@@ -119,37 +167,36 @@ def main():
     print("Bienvenue dans le jeu 'Devine le nombre' !")
     print("=======================================")
 
-    # Lire le meilleur score existant
-    meilleur_score = lire_meilleur_score()
-    if meilleur_score > 0:
-        print(f"Meilleur score actuel : {meilleur_score}")
-    else:
-        print("Aucun meilleur score enregistré pour l'instant.")
+    # Charger tous les scores
+    scores = charger_scores()
+    
+    # Afficher le tableau des scores au démarrage
+    afficher_tableau_scores(scores)
 
     continuer = True
     while continuer:
-        # Choix de la difficulté au début de chaque partie
-        nombre_min, nombre_max, tentatives_max = choisir_difficulte()
+        # Obtenir la difficulté ET son nom
+        difficulte_nom, nombre_min, nombre_max, tentatives_max = choisir_difficulte()  # ← MODIFIÉ
+        
         print("---------------------------------------")
-        print(f"Tu as choisi une partie avec un nombre entre {nombre_min} et {nombre_max}.")
-        print(f"Tu disposes de {tentatives_max} tentatives.")
+        print(f"Tu as choisi : {difficulte_nom}")
+        print(f"Nombre entre {nombre_min} et {nombre_max}, {tentatives_max} tentatives.")
         print("---------------------------------------")
 
-        # Récupérer le score de la partie
+        # Jouer et récupérer le score
         score_partie = jouer_une_partie(nombre_min, nombre_max, tentatives_max)
 
-        # Vérifier si on bat le meilleur score
-        if score_partie > meilleur_score:
-            print("Bravo ! Nouveau meilleur score !")
-            meilleur_score = score_partie
-            ecrire_meilleur_score(meilleur_score)
-        else:
-            print(f"Meilleur score à battre : {meilleur_score}")
+        # Ajouter le score à la bonne catégorie
+        ajouter_score(scores, difficulte_nom, score_partie)
+        
+        # Afficher le nouveau tableau mis à jour
+        print("\nMise à jour des scores :")
+        afficher_tableau_scores(scores)
 
-        # Demander si on veut rejouer
         continuer = demander_rejouer()
 
     print("Merci d'avoir joué, à bientôt !")
+
 
 
 if __name__ == "__main__":
