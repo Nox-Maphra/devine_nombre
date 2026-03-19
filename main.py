@@ -1,5 +1,22 @@
 import random
 
+def choisir_difficulte():
+    print("Choisis un niveau de difficulté :")
+    print("1 - Facile   (nombre entre 1 et 50, 15 tentatives)")
+    print("2 - Normal   (nombre entre 1 et 100, 10 tentatives)")
+    print("3 - Difficile(nombre entre 1 et 200, 7 tentatives)")
+
+    while True:
+        choix = input("Entre 1, 2 ou 3 : ")
+        if choix == "1":
+            return 1, 50, 15
+        elif choix == "2":
+            return 1, 100, 10
+        elif choix == "3":
+            return 1, 200, 7
+        else:
+            print("Choix invalide, merci de taper 1, 2 ou 3.")
+
 def jouer_une_partie(nombre_min, nombre_max, tentatives_max):
     # Afficher un message de bienvenue pour la partie
     print("=======================================")
@@ -51,6 +68,8 @@ def main():
     nombre_min = 1
     nombre_max = 100
     tentatives_max = 10
+
+    nombre_min, nombre_max, tentatives_max = choisir_difficulte()
 
     jouer_une_partie(nombre_min, nombre_max, tentatives_max)
 
